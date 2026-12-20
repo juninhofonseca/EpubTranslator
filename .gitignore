@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Ambiente / segredos
+.env
+
+# Cache e artefatos da aplicação
+.epub-translate/
+*.sqlite
+*.sqlite3
+
+# Saída de tradução
+*.epub
+!examples/livro_teste.epub
