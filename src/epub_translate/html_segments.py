@@ -116,13 +116,21 @@ SKIP_TAGS = {"script", "style", "math", "svg", "head"}
 
 @dataclass
 class Segment:
-    """Um bloco de texto traduzível, com a referência ao elemento para reinserção."""
+    """Um bloco de texto traduzível, com a referência ao elemento para reinserção.
+
+    Os campos ``chapter``, ``translation``, ``from_cache`` e ``failed`` são estado
+    de runtime preenchido pelo orquestrador de tradução (``translator.py``).
+    """
 
     id: str = ""
     source: str = ""  # texto com marcadores (o que vai para a API)
     markers: list[str] = field(default_factory=list)  # marcador n -> tag de abertura/protegido
     closers: list[str | None] = field(default_factory=list)  # marcador n -> tag de fechamento
     element: etree._Element | None = None  # elemento de bloco a atualizar
+    chapter: str = ""  # capítulo (para o relatório)
+    translation: str | None = None  # resultado traduzido (com marcadores)
+    from_cache: bool = False
+    failed: bool = False
 
     def __repr__(self) -> str:  # pragma: no cover - legibilidade
         return f"Segment(id={self.id!r}, source={self.source!r})"
