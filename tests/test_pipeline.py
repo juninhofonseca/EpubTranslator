@@ -153,3 +153,13 @@ def test_bilingual_output(tmp_path, epub3_path, run_pipeline):
     assert "Alice was beginning" in content  # original mantido
     assert "TR:Alice was beginning" in content  # tradução adicionada
     assert "<br" in content
+
+
+def test_html_named_entities_do_not_break_output(tmp_path, epub3_path, run_pipeline):
+    # o capítulo 2 contém &nbsp; (entidade HTML nomeada, comum em EPUBs reais)
+    provider = FakeProvider()
+    report = run_pipeline(make_config(tmp_path, epub3_path), provider)
+    files = read_zip(tmp_path / "out.epub")
+    assert b"TR:" in files["OEBPS/chapter2.xhtml"]  # capítulo traduzido, sem erro de entidade
+    book = read_epub(report.output)  # reabre sem erro (validação interna ok)
+    assert book.language == "pt-BR"

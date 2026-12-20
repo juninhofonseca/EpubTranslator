@@ -174,3 +174,19 @@ def test_apply_translation_keeps_original_on_failure():
     seg.translation = None
     apply_translation(seg)
     assert serialize_body(root) == "<p>original text</p>"
+
+
+def test_parse_xhtml_resolves_named_entities():
+    from epub_translate._xml import parse_xhtml, resolve_html_entities
+
+    assert resolve_html_entities("a &nbsp; b &mdash; c") == "a \u00a0 b \u2014 c"
+    # entidades XML pré-definidas ficam intactas
+    assert resolve_html_entities("&amp; &lt;") == "&amp; &lt;"
+    # entidade desconhecida fica intacta
+    assert resolve_html_entities("&unknown;") == "&unknown;"
+
+    root = parse_xhtml(
+        f'<html xmlns="{XHTML}"><body><p>Hello&nbsp;world</p></body></html>'.encode()
+    )
+    p = root.find(f".//{{{XHTML}}}p")
+    assert p.text == "Hello\u00a0world"

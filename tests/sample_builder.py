@@ -43,7 +43,8 @@ CHAPTER1_BODY = """<p>Alice was beginning to get very tired of sitting by her si
 <pre>do_not_translate_this = True</pre>"""
 
 CHAPTER2_BODY = """<p>There was nothing so very remarkable in that; nor did Alice think it so very much out of the way.</p>
-<p>So she was considering, <strong>as well as she could</strong>, whether to make a daisy-chain.</p>"""
+<p>So she was considering, <strong>as well as she could</strong>, whether to make a daisy-chain.</p>
+<p>And here is a non-breaking&nbsp;space.</p>"""
 
 
 def build_epub3(

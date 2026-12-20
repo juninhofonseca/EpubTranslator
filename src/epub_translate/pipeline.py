@@ -8,7 +8,7 @@ from pathlib import Path
 
 from lxml import etree
 
-from ._xml import find_local
+from ._xml import find_local, parse_xhtml
 from .cache import TranslationCache
 from .config import PROMPT_VERSION, Config
 from .epub_reader import Book, read_epub
@@ -107,7 +107,7 @@ def _translate(
             return
         processed.add(exact)
         try:
-            root = etree.fromstring(book.files[exact])
+            root = parse_xhtml(book.files[exact])
         except etree.XMLSyntaxError:
             return  # mantém o original se o arquivo estiver malformado
 
@@ -191,7 +191,7 @@ def _translate_ncx(
         return
     processed.add(exact)
     try:
-        root = etree.fromstring(book.files[exact])
+        root = parse_xhtml(book.files[exact])
     except etree.XMLSyntaxError:
         return
 
@@ -262,7 +262,7 @@ def _iter_sources(book: Book, config: Config):
         if exact is None:
             continue
         try:
-            root = etree.fromstring(book.files[exact])
+            root = parse_xhtml(book.files[exact])
         except etree.XMLSyntaxError:
             continue
         for seg in extract_segments(root):
@@ -272,7 +272,7 @@ def _iter_sources(book: Book, config: Config):
         exact = book.find_file(book.ncx_path)
         if exact is not None:
             try:
-                root = etree.fromstring(book.files[exact])
+                root = parse_xhtml(book.files[exact])
             except etree.XMLSyntaxError:
                 root = None
             if root is not None:
@@ -305,14 +305,24 @@ def _validate_output(output: Path, book: Book) -> None:
         raise ValueError(f"Arquivos do manifesto ausentes no EPUB de saída: {missing}")
 
     # Todos os arquivos de conteúdo são XML bem-formado?
+    malformed = []
     for path in result.spine_paths():
         exact = result.find_file(path)
         if exact is None:
             continue
         try:
-            etree.fromstring(result.files[exact])
+            parse_xhtml(result.files[exact])
         except etree.XMLSyntaxError as exc:
-            raise ValueError(f"XHTML malformado em {exact}: {exc}") from exc
+            malformed.append((exact, str(exc)))
+
+    if malformed:
+        import logging
+
+        for exact, exc in malformed:
+            logging.warning("XHTML malformado em %s: %s", exact, exc)
+        raise ValueError(
+            "EPUB de saída contém XHTML malformado: " + "; ".join(f"{n}" for n, _ in malformed)
+        )
 
     _run_epubcheck(output)
 
