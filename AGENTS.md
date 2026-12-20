@@ -1,19 +1,33 @@
 # AGENTS.md
 
-## Status
+## O que é este projeto
 
-This repository is currently empty. There is no source code, build config, or
-test setup yet.
+`EpubTranslator` é uma ferramenta de linha de comando em Python (3.11+) que
+traduz arquivos EPUB preservando estrutura, formatação, imagens, índice e
+metadados. O provedor padrão é o Ollama (local); a arquitetura suporta DeepSeek
+e outros serviços compatíveis com OpenAI.
 
-## Intent
+## Comandos verificados
 
-The project name (`EpubTranslator`) indicates EPUB translation tooling, but no
-implementation exists to verify against. Treat any specifics about stack,
-commands, or structure as unconfirmed until code lands.
+```bash
+# ambiente (Windows)
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
 
-## Guidance for agents
+# testes
+.venv\Scripts\python.exe -m pytest
 
-- Do not invent build/test/lint commands; none are defined yet.
-- Re-read this file once the first code, manifests, and CI/config files are
-  added, and replace this placeholder with verified guidance (commands,
-  architecture, conventions).
+# lint e formatação
+.venv\Scripts\python.exe -m ruff check .
+.venv\Scripts\python.exe -m ruff format .
+
+# CLI
+.venv\Scripts\epub-translate.exe livro.epub --to pt-BR --provider ollama
+```
+
+## Convenções
+
+- Código em `src/epub_translate/` com type hints e docstrings.
+- Testes em `tests/` com mock — **nenhum teste faz chamada real à API**.
+- Lint/format com `ruff`; testes com `pytest`.
+- O cache fica em `<pasta_do_livro>/.epub-translate/cache.sqlite` (ignorado pelo git).

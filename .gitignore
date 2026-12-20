@@ -22,3 +22,5 @@ venv/
 # Saída de tradução
 *.epub
 !examples/livro_teste.epub
+*.report.json
+*.report.md
