@@ -166,11 +166,6 @@ def test_glossary_in_prompt():
     assert "Alice -> Alice" in prompt
 
 
-def test_bilingual_in_prompt():
-    prompt = build_system_prompt(from_lang="en", to_lang="pt-BR", bilingual=True)
-    assert "BILINGUAL" in prompt
-
-
 def test_chapter_with_failure_is_not_marked_done(tmp_path):
     cache = make_cache(tmp_path)
     provider = FakeProvider()

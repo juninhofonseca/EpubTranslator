@@ -5,6 +5,7 @@ from __future__ import annotations
 from lxml import etree
 
 from epub_translate.html_segments import (
+    apply_translation,
     extract_segments,
     reinsert,
     restore_markers,
@@ -152,3 +153,24 @@ def test_reinsert_escapes_ampersand():
     reinsert(seg.element, "Tom & Jerry", seg)  # modelo devolve '&' cru
     out = serialize_body(root)
     assert "Tom &amp; Jerry" in out
+
+
+def test_apply_translation_bilingual():
+    body = "<p>I <em>love</em> it</p>"
+    root = parse_body(body)
+    seg = extract_segments(root)[0]
+    seg.translation = "Eu [[0]]amo[[/0]] isso"
+    apply_translation(seg, bilingual=True)
+    out = serialize_body(root)
+    assert "I <em>love</em> it" in out  # original preservado
+    assert "Eu <em>amo</em> isso" in out  # tradução adicionada
+    assert "<br" in out
+
+
+def test_apply_translation_keeps_original_on_failure():
+    body = "<p>original text</p>"
+    root = parse_body(body)
+    seg = extract_segments(root)[0]
+    seg.translation = None
+    apply_translation(seg)
+    assert serialize_body(root) == "<p>original text</p>"

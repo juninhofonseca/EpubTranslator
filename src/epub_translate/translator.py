@@ -51,7 +51,6 @@ def build_system_prompt(
     title: str = "",
     glossary_entries: list[tuple[str, str]] | None = None,
     prior_summary: str = "",
-    bilingual: bool = False,
 ) -> str:
     """Monta o prompt de sistema para tradução literária."""
     lines = [
@@ -68,12 +67,6 @@ def build_system_prompt(
         "- IMPORTANT: preserve any markers like [[0]] or [[/0]] exactly as they are, "
         "in the same order. They represent formatting tags.",
     ]
-
-    if bilingual:
-        lines.append(
-            "- BILINGUAL MODE: for each segment, output the original text followed by "
-            "the translation, separated by a blank line. Do not translate the original part."
-        )
 
     if title:
         lines.append("")
@@ -106,7 +99,6 @@ class Translator:
         title: str = "",
         cache: TranslationCache | None = None,
         glossary_entries: list[tuple[str, str]] | None = None,
-        bilingual: bool = False,
         batch_tokens: int = 2000,
         concurrency: int = 3,
         retry_delay: float = 1.0,
@@ -118,7 +110,6 @@ class Translator:
         self.title = title
         self.cache = cache
         self.glossary_entries = glossary_entries or []
-        self.bilingual = bilingual
         self.batch_tokens = batch_tokens
         self.concurrency = max(1, concurrency)
         self.retry_delay = retry_delay
@@ -148,7 +139,6 @@ class Translator:
             title=self.title,
             glossary_entries=self.glossary_entries,
             prior_summary=prior_summary,
-            bilingual=self.bilingual,
         )
 
         batches = self._make_batches(segments)

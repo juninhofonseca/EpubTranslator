@@ -295,6 +295,27 @@ def reinsert(element: etree._Element, translated_text: str, segment: Segment) ->
     element[:] = list(fragment)
 
 
+def apply_translation(segment: Segment, *, bilingual: bool = False) -> None:
+    """Reinsere a tradução do segmento no elemento.
+
+    Se ``segment.translation`` for ``None`` (falha), mantém o texto original.
+    Em modo bilíngue, o original é seguido da tradução na mesma linha/parágrafo.
+    """
+    if segment.translation is None or segment.element is None:
+        return
+
+    translated = restore_markers(segment.translation, segment.markers, segment.closers)
+    if bilingual:
+        original = restore_markers(segment.source, segment.markers, segment.closers)
+        html = f"{original}<br/>{translated}"
+    else:
+        html = translated
+
+    fragment = etree.fromstring(f"<div>{html}</div>")
+    segment.element.text = fragment.text
+    segment.element[:] = list(fragment)
+
+
 def serialize_xhtml(root: etree._Element) -> bytes:
     """Serializa uma árvore XHTML para bytes, com declaração XML UTF-8."""
     return etree.tostring(root, encoding="utf-8", xml_declaration=True, method="xml")
