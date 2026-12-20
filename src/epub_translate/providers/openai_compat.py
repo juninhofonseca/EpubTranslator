@@ -79,7 +79,16 @@ class OpenAICompatibleProvider(TranslationProvider):
             raise ProviderAPIError(f"Erro de transporte: {exc}", retryable=True) from exc
 
         content = response.choices[0].message.content or ""
+        self._record_usage(response)
         return self._parse_response(content, expected_ids)
+
+    def _record_usage(self, response) -> None:
+        usage = getattr(response, "usage", None)
+        if usage is None:
+            return
+        prompt = getattr(usage, "prompt_tokens", 0) or 0
+        completion = getattr(usage, "completion_tokens", 0) or 0
+        self._add_tokens(prompt + completion)
 
     def _request_kwargs(self) -> dict:
         """Argumentos extras para o request (ex.: modo de raciocínio)."""

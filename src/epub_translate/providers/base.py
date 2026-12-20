@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from abc import ABC, abstractmethod
 
 
@@ -33,6 +34,8 @@ class TranslationProvider(ABC):
     def __init__(self, model: str, *, reasoning: bool = False) -> None:
         self.model = model
         self.reasoning = reasoning
+        self._tokens_used = 0
+        self._usage_lock = threading.Lock()
 
     @abstractmethod
     def list_models(self) -> list[str]:
@@ -53,6 +56,19 @@ class TranslationProvider(ABC):
     def estimate_tokens(self, text: str) -> int:
         """Estimativa heurística de tokens (sem chamada à API)."""
         return max(1, len(text) // 4)
+
+    def estimate_cost(self, input_tokens: int, output_tokens: int) -> float:
+        """Custo estimado em USD (0.0 para provedores locais/grátis)."""
+        return 0.0
+
+    def _add_tokens(self, amount: int) -> None:
+        with self._usage_lock:
+            self._tokens_used += amount
+
+    @property
+    def tokens_used(self) -> int:
+        """Total de tokens reportados pela API (0 se a API não informar)."""
+        return self._tokens_used
 
     def validate_model(self) -> None:
         """Verifica se o modelo configurado existe; lança ``ProviderError`` se não."""

@@ -10,6 +10,12 @@ from .openai_compat import OpenAICompatibleProvider
 
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 
+# Preço em USD por 1M tokens (off-peak), para estimativa em --dry-run.
+_DEEPSEEK_PRICING_USD_PER_1M = {
+    "deepseek-flash": {"input": 0.15, "output": 0.60},
+    "deepseek-v4-pro": {"input": 0.66, "output": 1.98},
+}
+
 
 class DeepSeekProvider(OpenAICompatibleProvider):
     """Tradução via API da DeepSeek (compatível com OpenAI)."""
@@ -31,6 +37,12 @@ class DeepSeekProvider(OpenAICompatibleProvider):
             reasoning=reasoning,
             **kwargs,
         )
+
+    def estimate_cost(self, input_tokens: int, output_tokens: int) -> float:
+        price = _DEEPSEEK_PRICING_USD_PER_1M.get(self.model)
+        if price is None:
+            return 0.0
+        return input_tokens / 1e6 * price["input"] + output_tokens / 1e6 * price["output"]
 
     def _request_kwargs(self) -> dict:
         # thinking é habilitado por padrão na DeepSeek; explicitamos o desejado.

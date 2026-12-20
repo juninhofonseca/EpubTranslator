@@ -39,6 +39,7 @@ CHAPTER1_BODY = """<p>Alice was beginning to get very tired of sitting by her si
   <li>First item</li>
   <li>Second item</li>
 </ul>
+<img src="image.png" alt="Alice and the White Rabbit"/>
 <pre>do_not_translate_this = True</pre>"""
 
 CHAPTER2_BODY = """<p>There was nothing so very remarkable in that; nor did Alice think it so very much out of the way.</p>

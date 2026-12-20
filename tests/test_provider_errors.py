@@ -119,3 +119,14 @@ def test_validate_model_raises_when_missing():
     provider = make_provider(client)
     with pytest.raises(ProviderError):
         provider.validate_model()
+
+
+def test_ollama_host_normalization():
+    from epub_translate.providers.ollama import OllamaProvider, _normalize_host
+
+    assert _normalize_host("0.0.0.0:11434") == "http://127.0.0.1:11434"
+    assert _normalize_host("localhost:11434") == "http://localhost:11434"
+    assert _normalize_host("http://localhost:11434") == "http://localhost:11434"
+
+    provider = OllamaProvider(host="0.0.0.0:11434", model="m")
+    assert provider.base_url == "http://127.0.0.1:11434/v1"
