@@ -37,6 +37,7 @@ class Config:
     batch_tokens: int = DEFAULT_BATCH_TOKENS
     max_retries: int = 3
     retry_delay: float = 1.0
+    request_delay: float = 0.0
     translate_title: bool = False
     translate_alt: bool = False
     no_cache: bool = False

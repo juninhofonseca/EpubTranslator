@@ -80,6 +80,9 @@ epub-translate livro.epub --to pt-BR
 | `--resume` | Continua usando o cache existente |
 | `--concurrency N` | Concorrência de lotes (padrão: 3) |
 | `--batch-tokens N` | Tokens por lote (padrão: 2000) |
+| `--max-retries N` | Tentativas por lote (padrão: 3) |
+| `--retry-delay S` | Espera base entre tentativas em segundos |
+| `--request-delay S` | Pausa entre requisições ao provedor, em segundos (evita rate-limit) |
 | `--translate-title` | Traduz também o título do livro (dc:title) |
 | `--translate-alt` | Traduz também o `alt` das imagens |
 | `--no-cache` | Desabilita o cache |
@@ -116,6 +119,9 @@ Observações:
 
 - O endpoint gratuito é **não oficial** e pode estar sujeito a limites de uso;
   o código faz retry com backoff em 429/5xx.
+- Para livros grandes, use `--request-delay 1.0` (pausa de 1s entre requisições)
+  e, se ainda houver falhas por limite, rode de novo com `--resume` — o cache
+  pula o que já foi traduzido.
 - O glossário não é aplicado (é um recurso de prompt dos provedores LLM).
 - O `--model` é ignorado (o Google não tem seleção de modelo).
 

@@ -73,6 +73,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--retry-delay", type=float, default=1.0, help="espera base entre tentativas (segundos)"
     )
     parser.add_argument(
+        "--request-delay",
+        type=float,
+        default=0.0,
+        help="pausa entre requisições ao provedor, em segundos (evita rate-limit; ex.: 1.0)",
+    )
+    parser.add_argument(
         "--translate-title", action="store_true", help="traduz também o título do livro"
     )
     parser.add_argument(
@@ -148,6 +154,7 @@ def _build_config(args: argparse.Namespace) -> Config:
         batch_tokens=args.batch_tokens,
         max_retries=args.max_retries,
         retry_delay=args.retry_delay,
+        request_delay=args.request_delay,
         translate_title=args.translate_title,
         translate_alt=args.translate_alt,
         no_cache=args.no_cache,

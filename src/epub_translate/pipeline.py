@@ -71,6 +71,7 @@ def _create_provider(config: Config, from_lang: str) -> TranslationProvider:
     elif config.provider == "google":
         kwargs["source"] = from_lang
         kwargs["target"] = config.to_lang
+        kwargs["request_delay"] = config.request_delay
     return create_provider(config.provider, **kwargs)
 
 

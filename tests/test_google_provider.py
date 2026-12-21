@@ -83,3 +83,18 @@ def test_chunking_respects_limit():
 def test_list_models():
     provider = GoogleProvider(source="en", target="pt")
     assert provider.list_models() == ["google"]
+
+
+def test_throttle_waits_between_requests():
+    sleeps: list[float] = []
+    provider = GoogleProvider(source="en", target="pt", request_delay=1.0, sleep_fn=sleeps.append)
+    provider._throttle()  # primeira requisição: não espera
+    assert sleeps == []
+    provider._throttle()  # segunda requisição imediata: espera ~1s
+    assert len(sleeps) == 1
+    assert sleeps[0] > 0.9
+
+
+def test_no_throttle_by_default():
+    provider = GoogleProvider(source="en", target="pt")
+    assert provider.request_delay == 0.0

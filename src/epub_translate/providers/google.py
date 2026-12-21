@@ -11,6 +11,8 @@ Observação: é um wrapper do endpoint gratuito ``translate.googleapis.com``
 from __future__ import annotations
 
 import json
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -48,13 +50,19 @@ class GoogleProvider(TranslationProvider):
         model: str | None = None,
         reasoning: bool = False,
         timeout: float = 30.0,
+        request_delay: float = 0.0,
         http_get: Callable[[str, float], bytes] | None = None,
+        sleep_fn: Callable[[float], None] | None = None,
     ) -> None:
         super().__init__(model=model or "google", reasoning=reasoning)
         self.source = to_google_code(source)
         self.target = to_google_code(target)
         self.timeout = timeout
         self._http_get = http_get or _http_get
+        self.request_delay = request_delay
+        self._sleep = sleep_fn or time.sleep
+        self._rate_lock = threading.Lock()
+        self._last_request = 0.0
 
     def list_models(self) -> list[str]:
         return ["google"]  # o endpoint gratuito não expõe lista de modelos
@@ -136,8 +144,24 @@ class GoogleProvider(TranslationProvider):
         except (TypeError, ValueError):
             return None
 
+    def _throttle(self) -> None:
+        """Garante um intervalo mínimo entre requisições (evita rate-limit).
+
+        É thread-safe: as requisições são serializadas e espaçadas por
+        ``self.request_delay`` segundos.
+        """
+        if self.request_delay <= 0:
+            return
+        with self._rate_lock:
+            now = time.monotonic()
+            wait = self._last_request + self.request_delay - now
+            if wait > 0:
+                self._sleep(wait)
+            self._last_request = time.monotonic()
+
     def _request(self, text: str) -> list[str]:
         """Faz UMA requisição HTTP e retorna uma tradução por linha."""
+        self._throttle()
         params = [
             ("client", "gtx"),
             ("sl", self.source),
