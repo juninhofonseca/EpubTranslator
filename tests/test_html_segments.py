@@ -199,3 +199,25 @@ def test_split_markers():
     assert is_marker("[[0]]") is True
     assert is_marker("[[/0]]") is True
     assert is_marker("love") is False
+
+
+def test_inline_svg_is_protected():
+    svg = '<svg xmlns="http://www.w3.org/2000/svg"><image width="10" href="x.png"/></svg>'
+    body = f"<p>Text {svg} end</p>"
+    root = parse_body(body)
+    seg = extract_segments(root)[0]
+    # o svg vira um único marcador protegido (não é texto traduzível)
+    assert seg.source == "Text [[0]] end"
+    reinsert(seg.element, seg.source, seg)
+    out = serialize_body(root)
+    assert "<svg" in out
+    assert "<image" in out
+
+
+def test_empty_unknown_element_treated_as_void():
+    body = "<p>A <x-custom/> B</p>"
+    root = parse_body(body)
+    seg = extract_segments(root)[0]
+    assert seg.source == "A [[0]] B"
+    reinsert(seg.element, seg.source, seg)
+    assert "<x-custom" in serialize_body(root)

@@ -208,7 +208,9 @@ def extract_marked(element: etree._Element) -> tuple[str, list[str], list[str | 
         emit(node.text)
         for child in node.iterchildren():
             name = localname(child.tag)
-            if name in PROTECT_TAGS:
+            if name in PROTECT_TAGS or name in SKIP_TAGS:
+                # Blocos protegidos (code/pre) e não traduzíveis (svg/math/script/style):
+                # o elemento inteiro vira um marcador literal, sem recursão.
                 n = len(markers)
                 markers.append(_serialize_node(child))
                 closers.append(None)
@@ -219,13 +221,15 @@ def extract_marked(element: etree._Element) -> tuple[str, list[str], list[str | 
                 closers.append(None)
                 buf.append(_open_marker(n))
             else:
-                # Inline ou desconhecido: preserva como abertura/fechamento.
+                # Inline (ou elemento desconhecido).
+                is_empty = len(child) == 0 and not (child.text or "").strip()
                 n = len(markers)
                 markers.append(_serialize_open(child))
-                closers.append(_serialize_close(child))
+                closers.append(None if is_empty else _serialize_close(child))
                 buf.append(_open_marker(n))
-                walk(child)
-                buf.append(_close_marker(n))
+                if not is_empty:
+                    walk(child)
+                    buf.append(_close_marker(n))
             emit(child.tail)
 
     walk(element)
