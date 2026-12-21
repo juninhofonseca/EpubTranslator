@@ -67,6 +67,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--batch-tokens", type=int, default=DEFAULT_BATCH_TOKENS, help="tokens por lote"
     )
     parser.add_argument(
+        "--max-retries", type=int, default=3, help="tentativas por lote (padrão: 3)"
+    )
+    parser.add_argument(
+        "--retry-delay", type=float, default=1.0, help="espera base entre tentativas (segundos)"
+    )
+    parser.add_argument(
         "--translate-title", action="store_true", help="traduz também o título do livro"
     )
     parser.add_argument(
@@ -140,6 +146,8 @@ def _build_config(args: argparse.Namespace) -> Config:
         resume=args.resume,
         concurrency=args.concurrency,
         batch_tokens=args.batch_tokens,
+        max_retries=args.max_retries,
+        retry_delay=args.retry_delay,
         translate_title=args.translate_title,
         translate_alt=args.translate_alt,
         no_cache=args.no_cache,

@@ -202,18 +202,20 @@ class Translator:
                 self._translate_individual(seg, system_prompt)
 
     def _translate_individual(self, seg: Segment, system_prompt: str) -> None:
+        error: str | None = None
         try:
             result = self._translate_with_retries(
                 [{"id": seg.id, "text": seg.source}], system_prompt
             )
             text = result.get(seg.id)
-        except Exception:
+        except Exception as exc:  # noqa: BLE001 - falha por segmento não aborta
             text = None
-        self._apply_result(seg, text)
+            error = str(exc)
+        self._apply_result(seg, text, error=error)
 
-    def _apply_result(self, seg: Segment, text: str | None) -> None:
+    def _apply_result(self, seg: Segment, text: str | None, error: str | None = None) -> None:
         if text is None:
-            self._record_failure(seg, "falha do provedor")
+            self._record_failure(seg, "falha do provedor", detail=error)
             return
         if not validate_markers(text, seg.markers, seg.closers):
             self._record_failure(seg, "marcadores inline ausentes")
@@ -224,19 +226,20 @@ class Translator:
         if self.cache is not None:
             self.cache.put(seg.source, text)
 
-    def _record_failure(self, seg: Segment, reason: str) -> None:
+    def _record_failure(self, seg: Segment, reason: str, detail: str | None = None) -> None:
         with self._lock:
             seg.failed = True
             seg.translation = None
             self.stats.failed += 1
-            self.failures.append(
-                {
-                    "chapter": seg.chapter,
-                    "segment_id": seg.id,
-                    "reason": reason,
-                    "source": seg.source[:200],
-                }
-            )
+            failure = {
+                "chapter": seg.chapter,
+                "segment_id": seg.id,
+                "reason": reason,
+                "source": seg.source[:200],
+            }
+            if detail:
+                failure["detail"] = detail[:300]
+            self.failures.append(failure)
 
     def _translate_with_retries(self, items: list[dict], system_prompt: str) -> dict[str, str]:
         last_exc: Exception | None = None
@@ -245,9 +248,16 @@ class Translator:
                 return self.provider.translate_batch(items, system_prompt)
             except ProviderResponseError as exc:
                 last_exc = exc  # JSON inválido/contagem: tentar de novo
+                delay = self.retry_delay * (2**attempt)
             except ProviderAPIError as exc:
                 if not exc.retryable:
                     raise
                 last_exc = exc
-            time.sleep(self.retry_delay * (2**attempt))
+                delay = (
+                    exc.retry_after
+                    if exc.retry_after is not None
+                    else self.retry_delay * (2**attempt)
+                )
+            if attempt < self.max_retries - 1:
+                time.sleep(delay)
         raise last_exc if last_exc is not None else ProviderError("sem tentativas")

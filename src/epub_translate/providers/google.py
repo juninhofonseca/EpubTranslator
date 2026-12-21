@@ -21,6 +21,7 @@ from .base import ProviderAPIError, TranslationProvider
 
 _GOOGLE_URL = "https://translate.googleapis.com/translate_a/single"
 _MAX_CHARS_PER_REQUEST = 3500  # limite do endpoint gratuito fica ~5k; usamos margem
+_DEFAULT_RATE_LIMIT_WAIT = 60.0  # espera padrão ao tomar 429 sem cabeçalho Retry-After
 
 
 def to_google_code(lang: str) -> str:
@@ -124,6 +125,17 @@ class GoogleProvider(TranslationProvider):
             chunks.append(current)
         return chunks
 
+    @staticmethod
+    def _retry_after(exc: urllib.error.HTTPError) -> float | None:
+        headers = getattr(exc, "headers", None)
+        value = headers.get("Retry-After") if hasattr(headers, "get") else None
+        if not value:
+            return None
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+
     def _request(self, text: str) -> list[str]:
         """Faz UMA requisição HTTP e retorna uma tradução por linha."""
         params = [
@@ -137,7 +149,15 @@ class GoogleProvider(TranslationProvider):
         try:
             raw = self._http_get(url, self.timeout)
         except urllib.error.HTTPError as exc:
-            retryable = exc.code == 429 or exc.code >= 500
+            if exc.code == 429:
+                retry_after = self._retry_after(exc) or _DEFAULT_RATE_LIMIT_WAIT
+                raise ProviderAPIError(
+                    "Google Translate HTTP 429 (rate limit)",
+                    status_code=429,
+                    retryable=True,
+                    retry_after=retry_after,
+                ) from exc
+            retryable = exc.code >= 500
             raise ProviderAPIError(
                 f"Google Translate HTTP {exc.code}", status_code=exc.code, retryable=retryable
             ) from exc

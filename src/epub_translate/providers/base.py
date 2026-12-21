@@ -14,12 +14,20 @@ class ProviderAPIError(ProviderError):
     """Erro de API/transporte (HTTP, rede, timeout).
 
     ``retryable`` indica se vale a pena tentar de novo (429 e 5xx, por exemplo).
+    ``retry_after`` (em segundos) é o tempo sugerido pelo servidor para re-tentar.
     """
 
-    def __init__(self, message: str, status_code: int | None = None, retryable: bool = True):
+    def __init__(
+        self,
+        message: str,
+        status_code: int | None = None,
+        retryable: bool = True,
+        retry_after: float | None = None,
+    ):
         super().__init__(message)
         self.status_code = status_code
         self.retryable = retryable
+        self.retry_after = retry_after
 
 
 class ProviderResponseError(ProviderError):

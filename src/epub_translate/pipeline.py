@@ -47,6 +47,8 @@ def translate_epub(config: Config, *, progress: ProgressFn | None = None) -> Run
         glossary_entries=list(glossary),
         batch_tokens=config.batch_tokens,
         concurrency=config.concurrency,
+        retry_delay=config.retry_delay,
+        max_retries=config.max_retries,
     )
 
     if config.dry_run:
