@@ -27,6 +27,7 @@ from ._xml import localname
 _OPEN = "[["
 _CLOSE = "]]"
 _MARKER_RE = re.compile(r"\[\[/?(?:[0-9]+)\]\]")
+_MARKER_SPLIT_RE = re.compile(r"(\[\[/?(?:[0-9]+)\]\])")
 
 BLOCK_TAGS = {
     "address",
@@ -156,6 +157,21 @@ def _has_block_child(el: etree._Element) -> bool:
 
 def _has_visible(text: str) -> bool:
     return bool(_MARKER_RE.sub("", text).strip())
+
+
+def split_markers(text: str) -> list[str]:
+    """Divide ``text`` em tokens alternando texto e marcadores (``[[0]]``/``[[/0]]``).
+
+    Útil para provedores que não seguem a instrução de preservar marcadores
+    (ex.: Google Translate): traduz-se apenas os trechos de texto e os marcadores
+    são mantidos intactos.
+    """
+    return [t for t in _MARKER_SPLIT_RE.split(text) if t != ""]
+
+
+def is_marker(token: str) -> bool:
+    """Indica se ``token`` é um marcador inline (ex.: ``[[0]]``)."""
+    return _MARKER_SPLIT_RE.fullmatch(token) is not None
 
 
 def _serialize_open(el: etree._Element) -> str:

@@ -72,7 +72,7 @@ epub-translate livro.epub --to pt-BR
 | --- | --- |
 | `--from LANG` | Idioma de origem (padrão: `dc:language` do OPF, senão `en`) |
 | `--to LANG` | Idioma de destino (padrão: `pt-BR`) |
-| `--provider NAME` | `ollama` (padrão), `deepseek` ou `openai` |
+| `--provider NAME` | `ollama` (padrão), `google`, `deepseek` ou `openai` |
 | `--model NAME` | Modelo (padrão depende do provedor) |
 | `--reasoning on\|off` | Modo de raciocínio (padrão: `off`) |
 | `--dry-run` | Conta segmentos e estima tokens/custo sem chamar a API |
@@ -97,8 +97,27 @@ Completions). Os provedores derivam dele:
 | Provedor | `base_url` | Chave | Observação |
 | --- | --- | --- | --- |
 | `ollama` | `http://localhost:11434/v1` | nenhuma | local, grátis (padrão) |
+| `google` | `translate.googleapis.com` | nenhuma | grátis, online, sem LLM |
 | `deepseek` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` | pago |
 | `openai` | `https://api.openai.com/v1` | `OPENAI_API_KEY` | pago |
+
+### Google Translate (gratuito, online, sem LLM)
+
+Usa o endpoint gratuito do Google Translate (`client=gtx`), **sem chave e sem
+custo**, mas requer internet. Como ele não segue instruções de preservar
+marcadores, a marcação inline (itálico, negrito, links) é preservada
+traduzindo-se apenas os trechos de texto entre tags e remontando o resultado.
+
+```bash
+epub-translate livro.epub --to pt-BR --provider google
+```
+
+Observações:
+
+- O endpoint gratuito é **não oficial** e pode estar sujeito a limites de uso;
+  o código faz retry com backoff em 429/5xx.
+- O glossário não é aplicado (é um recurso de prompt dos provedores LLM).
+- O `--model` é ignorado (o Google não tem seleção de modelo).
 
 ### DeepSeek (para uso futuro)
 

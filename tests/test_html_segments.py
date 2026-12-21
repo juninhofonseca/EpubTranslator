@@ -190,3 +190,12 @@ def test_parse_xhtml_resolves_named_entities():
     )
     p = root.find(f".//{{{XHTML}}}p")
     assert p.text == "Hello\u00a0world"
+
+
+def test_split_markers():
+    from epub_translate.html_segments import is_marker, split_markers
+
+    assert split_markers("I [[0]]love[[/0]] it") == ["I ", "[[0]]", "love", "[[/0]]", " it"]
+    assert is_marker("[[0]]") is True
+    assert is_marker("[[/0]]") is True
+    assert is_marker("love") is False

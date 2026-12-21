@@ -31,7 +31,7 @@ def translate_epub(config: Config, *, progress: ProgressFn | None = None) -> Run
     from_lang = config.from_lang or book.language or "en"
     model = config.effective_model
     glossary = load_glossary(config.glossary)
-    provider = _create_provider(config)
+    provider = _create_provider(config, from_lang)
 
     if not config.dry_run:
         provider.validate_model()
@@ -60,12 +60,15 @@ def translate_epub(config: Config, *, progress: ProgressFn | None = None) -> Run
     return report
 
 
-def _create_provider(config: Config) -> TranslationProvider:
+def _create_provider(config: Config, from_lang: str) -> TranslationProvider:
     kwargs: dict = {"model": config.effective_model, "reasoning": config.reasoning}
     if config.provider == "ollama":
         kwargs["host"] = config.ollama_host
     elif config.provider == "deepseek" or config.provider == "openai":
         kwargs["api_key"] = config.api_key or ""
+    elif config.provider == "google":
+        kwargs["source"] = from_lang
+        kwargs["target"] = config.to_lang
     return create_provider(config.provider, **kwargs)
 
 

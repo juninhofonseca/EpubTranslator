@@ -14,6 +14,7 @@ from .base import (
 )
 from .deepseek import DeepSeekProvider
 from .factory import create_provider
+from .google import GoogleProvider
 from .ollama import OllamaProvider
 from .openai_compat import OpenAICompatibleProvider
 
@@ -25,5 +26,6 @@ __all__ = [
     "OpenAICompatibleProvider",
     "OllamaProvider",
     "DeepSeekProvider",
+    "GoogleProvider",
     "create_provider",
 ]

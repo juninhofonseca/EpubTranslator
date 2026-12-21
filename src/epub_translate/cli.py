@@ -41,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--provider",
         default=DEFAULT_PROVIDER,
-        choices=["ollama", "deepseek", "openai"],
+        choices=["ollama", "deepseek", "openai", "google"],
         help="provedor de tradução",
     )
     parser.add_argument("--model", help="modelo (padrão depende do provedor)")
@@ -234,7 +234,7 @@ def _print_summary(report: RunReport, config: Config) -> None:
 
 def _fmt_cost(report: RunReport) -> str:
     if report.cost_usd <= 0:
-        return "gratuito (local)"
+        return "gratuito"
     return f"US$ {report.cost_usd:.4f}"
 
 

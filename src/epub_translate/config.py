@@ -10,6 +10,7 @@ DEFAULT_FROM = "en"
 DEFAULT_PROVIDER = "ollama"
 DEFAULT_OLLAMA_MODEL = "qwen3.5:4b"
 DEFAULT_DEEPSEEK_MODEL = "deepseek-v4-pro"
+DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 DEFAULT_BATCH_TOKENS = 2000
 DEFAULT_CONCURRENCY = 3
 DEFAULT_OLLAMA_HOST = "http://localhost:11434"
@@ -48,6 +49,10 @@ class Config:
     def effective_model(self) -> str:
         if self.model:
             return self.model
+        if self.provider == "google":
+            return "google"  # o endpoint gratuito não tem seleção de modelo
         if self.provider == "deepseek":
             return DEFAULT_DEEPSEEK_MODEL
+        if self.provider == "openai":
+            return DEFAULT_OPENAI_MODEL
         return DEFAULT_OLLAMA_MODEL

@@ -45,7 +45,7 @@ class FakeProvider:
 @pytest.fixture
 def run_pipeline(monkeypatch):
     def _run(config, provider):
-        monkeypatch.setattr(pipeline, "_create_provider", lambda cfg: provider)
+        monkeypatch.setattr(pipeline, "_create_provider", lambda cfg, from_lang: provider)
         return pipeline.translate_epub(config)
 
     return _run

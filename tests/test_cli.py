@@ -31,7 +31,7 @@ def test_cli_dry_run_does_not_call_api(tmp_path, epub3_path, monkeypatch, capsys
         def tokens_used(self):
             return 0
 
-    monkeypatch.setattr(pipeline, "_create_provider", lambda cfg: SpyProvider())
+    monkeypatch.setattr(pipeline, "_create_provider", lambda cfg, from_lang: SpyProvider())
     rc = cli.main([str(epub3_path), "--dry-run", "--provider", "ollama", "--model", "qwen3.5:4b"])
     assert rc == 0
     capsys.readouterr()

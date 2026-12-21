@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .base import ProviderError, TranslationProvider
 from .deepseek import DeepSeekProvider
+from .google import GoogleProvider
 from .ollama import OllamaProvider
 from .openai_compat import OpenAICompatibleProvider
 
@@ -14,10 +15,14 @@ def create_provider(name: str, **kwargs) -> TranslationProvider:
     Ex.: ``create_provider("ollama", model="qwen3.5:4b")``.
     """
     name = (name or "").strip().lower()
-    if name in ("ollama",):
+    if name == "ollama":
         return OllamaProvider(**kwargs)
-    if name in ("deepseek",):
+    if name == "deepseek":
         return DeepSeekProvider(**kwargs)
     if name in ("openai", "openai-compat"):
         return OpenAICompatibleProvider(**kwargs)
-    raise ProviderError(f"Provedor desconhecido: {name!r}. Disponíveis: ollama, deepseek, openai.")
+    if name == "google":
+        return GoogleProvider(**kwargs)
+    raise ProviderError(
+        f"Provedor desconhecido: {name!r}. Disponíveis: ollama, deepseek, openai, google."
+    )
